@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flinzpa's Arcade — Larissa Santi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink-1:#F6C2E4;
+  --pink-2:#E99CCF;
+  --pink-3:#C56FA6;
+  --pink-deep:#8D3F7A;
+  --lilac:#B687DD;
+  --purple:#7B3FBF;
+  --purple-deep:#3D1A5C;
+  --dark:#0D0617;
+  --dark-2:#160B22;
+  --dark-3:#221335;
+  --dark-border:#2E1C44;
+  --text:#F2E4F4;
+  --muted:#9B86B8;
+  --hot:#FF8AD8;
+  --gold:#F7D27A;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'VT323',monospace;
+  background:var(--dark);
+  color:var(--text);
+  overflow-x:hidden;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+}
+img{image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* ============ COVER ============ */
+.cover{
+  min-height:100vh;
+  background:linear-gradient(180deg,#F8C8E5 0%,#B463A9 100%);
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:80px 20px 60px;
+  border-bottom:8px dashed var(--dark);
+}
+.city-bg{
+  position:absolute;
+  inset:-20px;
+  background:url('capas/city.png') center/cover no-repeat;
+  filter:blur(2px) saturate(1.15);
+  z-index:0;
+}
+.city-veil{
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(180deg,rgba(13,6,23,.75) 0%,rgba(13,6,23,.45) 12%,rgba(13,6,23,.15) 28%,transparent 42%),
+    radial-gradient(circle 6px at 18% 28%, rgba(255,200,240,.95), transparent 70%),
+    radial-gradient(circle 4px at 76% 22%, rgba(255,255,255,.95), transparent 75%),
+    radial-gradient(circle 5px at 42% 48%, rgba(255,160,230,.9), transparent 75%),
+    radial-gradient(circle 4px at 88% 62%, rgba(190,120,220,.9), transparent 75%),
+    radial-gradient(circle 6px at 10% 72%, rgba(255,255,255,.85), transparent 75%),
+    radial-gradient(circle 5px at 62% 82%, rgba(255,138,216,.9), transparent 75%),
+    radial-gradient(ellipse at 20% 10%, rgba(255,255,255,.18), transparent 55%),
+    radial-gradient(ellipse at 80% 90%, rgba(123,63,191,.4), transparent 55%),
+    linear-gradient(180deg,rgba(248,200,229,.15) 0%,rgba(237,163,209,.22) 40%,rgba(217,126,191,.35) 75%,rgba(180,99,169,.6) 100%);
+  z-index:1;
+  pointer-events:none;
+}
+/* scanlines */
+.cover::before{
+  content:'';
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0px,rgba(255,255,255,.05) 2px,transparent 2px,transparent 4px);
+  pointer-events:none;z-index:2;
+}
+/* pixel grid */
+.cover::after{
+  content:'';
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:20px 20px;
+  pointer-events:none;z-index:2;
+}
+
+.loading-strip{
+  position:absolute;top:0;left:0;right:0;
+  background:rgba(13,6,23,.45);
+  backdrop-filter:blur(10px) saturate(1.3);
+  -webkit-backdrop-filter:blur(10px) saturate(1.3);
+  border-bottom:2px solid rgba(255,255,255,.15);
+  padding:8px 0;
+  font-family:'Press Start 2P',monospace;
+  font-size:9px;
+  color:#fff;
+  text-shadow:0 0 8px rgba(255,138,216,.6), 2px 2px 0 var(--purple-deep);
+  letter-spacing:1px;
+  white-space:nowrap;
+  overflow:hidden;
+  z-index:5;
+}
+.loading-strip .track{
+  display:inline-block;
+  animation:scroll-left 18s linear infinite;
+  padding-left:100%;
+}
+@keyframes scroll-left{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-100%)}
+}
+
+.hud{
+  position:absolute;
+  font-family:'Press Start 2P',monospace;
+  font-size:10px;
+  color:#fff;
+  text-shadow:2px 2px 0 var(--pink-deep);
+  z-index:5;
+  line-height:1.6;
+}
+.hud.left{top:50px;left:20px}
+.hud.right{top:50px;right:20px;text-align:right}
+.hud .val{color:var(--gold);font-size:12px}
+
+@keyframes pulse{
+  0%,100%{transform:scale(1) rotate(-6deg);opacity:.75}
+  50%{transform:scale(1.25) rotate(6deg);opacity:1}
+}
+
+.watermark{
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) rotate(-6deg);
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(50px,13vw,170px);
+  color:rgba(255,255,255,.1);
+  letter-spacing:6px;
+  white-space:nowrap;
+  pointer-events:none;
+  z-index:2;
+  text-shadow:4px 4px 0 rgba(123,63,191,.08);
+  user-select:none;
+}
+
+.cover-inner{
+  position:relative;z-index:10;
+  display:flex;flex-direction:column;align-items:center;
+  max-width:900px;width:100%;
+}
+
+.small-top{
+  font-family:'Press Start 2P',monospace;
+  color:#fff;
+  font-size:16px;
+  margin-bottom:6px;
+  text-shadow:
+    -1px -1px 0 var(--pink-deep),
+    2px 2px 0 var(--purple),
+    4px 4px 0 rgba(0,0,0,.25);
+  letter-spacing:4px;
+}
+
+.big-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(48px,12vw,120px);
+  line-height:1;
+  margin:10px 0 18px;
+  letter-spacing:4px;
+}
+.big-title span{
+  display:inline-block;
+  color:#FFE8F7;
+  text-shadow:
+    -2px -2px 0 rgba(255,255,255,.9),
+    0 0 20px rgba(255,138,216,.6),
+    3px 3px 0 var(--pink-3),
+    6px 6px 0 var(--purple),
+    9px 9px 0 var(--purple-deep),
+    12px 12px 0 rgba(0,0,0,.25);
+  animation:float-letter 2.4s ease-in-out infinite;
+}
+.big-title span:nth-child(1){animation-delay:0s}
+.big-title span:nth-child(2){animation-delay:.1s}
+.big-title span:nth-child(3){animation-delay:.2s}
+.big-title span:nth-child(4){animation-delay:.3s}
+.big-title span:nth-child(5){animation-delay:.4s}
+.big-title span:nth-child(6){animation-delay:.5s}
+@keyframes float-letter{
+  0%,100%{transform:translateY(0) rotate(0)}
+  50%{transform:translateY(-14px) rotate(-2deg)}
+}
+
+/* pill (unused currently, kept as stub) */
+.pill{display:none}
+@keyframes pill-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+.players{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(18px,3vw,36px);
+  flex-wrap:wrap;
+  margin:18px 0 36px;
+}
+.portrait-wrap{
+  position:relative;
+  padding:8px;
+  background:#fff;
+  box-shadow:
+    6px 6px 0 var(--pink-3),
+    12px 12px 0 var(--purple),
+    18px 18px 0 var(--purple-deep);
+  animation:portrait-bob 4s ease-in-out infinite;
+}
+.portrait-wrap.p1{animation-delay:0s}
+.portrait-wrap.p2{animation-delay:.7s}
+.portrait-wrap.p3{animation-delay:1.4s}
+@keyframes portrait-bob{
+  0%,100%{transform:translateY(0) rotate(-1deg)}
+  50%{transform:translateY(-8px) rotate(1deg)}
+}
+.portrait-wrap::before{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  color:#fff;
+  font-family:'Press Start 2P',monospace;
+  font-size:8px;
+  padding:4px 10px;
+  border:2px solid #fff;
+  letter-spacing:1px;
+  white-space:nowrap;
+}
+.portrait-wrap.p1::before{content:'★ FLINZPA ★';background:var(--purple)}
+.portrait-wrap.p2::before{content:'★ BLACKSTARBOY ★';background:#3D1A5C}
+.portrait-wrap.p3::before{content:'★ GUGU DA MAYD ★';background:#3D1A5C}
+.portrait{
+  display:block;
+  width:clamp(120px,18vw,180px);
+  height:clamp(120px,18vw,180px);
+  object-fit:cover;
+}
+.portrait.empty{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#3A1F4A 0%,#160B22 100%);
+  color:var(--hot);
+  font-family:'Press Start 2P',monospace;
+  font-size:48px;
+  text-shadow:3px 3px 0 var(--purple-deep);
+}
+
+/* START-style pixel button: nested — outer dark pixel border, inner pink body */
+.play-btn{
+  display:inline-block;
+  position:relative;
+  padding:4px;
+  margin-top:26px;
+  text-decoration:none;
+  cursor:pointer;
+  background:#0D0617;
+  clip-path:polygon(
+    10px 0, calc(100% - 10px) 0,
+    calc(100% - 10px) 4px, calc(100% - 4px) 4px,
+    calc(100% - 4px) 10px, 100% 10px,
+    100% calc(100% - 10px),
+    calc(100% - 4px) calc(100% - 10px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 10px) calc(100% - 4px),
+    calc(100% - 10px) 100%,
+    10px 100%,
+    10px calc(100% - 4px), 4px calc(100% - 4px),
+    4px calc(100% - 10px), 0 calc(100% - 10px),
+    0 10px, 4px 10px,
+    4px 4px, 10px 4px);
+  filter:
+    drop-shadow(6px 8px 0 #0D0617)
+    drop-shadow(0 16px 18px rgba(0,0,0,.5));
+  animation:btn-pulse 2.2s ease-in-out infinite;
+  transition:transform .1s, filter .1s;
+}
+.play-inner{
+  display:block;
+  padding:14px 48px;
+  color:#000;
+  font-family:'Press Start 2P',monospace;
+  font-size:20px;
+  letter-spacing:4px;
+  text-align:center;
+  background:
+    linear-gradient(180deg,
+      #FFC2E8 0%,  #FFC2E8 3px,
+      #FF8FD4 3px, #FF8FD4 7px,
+      #E836AE 7px, #E836AE calc(100% - 10px),
+      #A92585 calc(100% - 10px), #A92585 calc(100% - 4px),
+      #5A1452 calc(100% - 4px), #5A1452 100%);
+  clip-path:polygon(
+    6px 0, calc(100% - 6px) 0,
+    calc(100% - 6px) 6px, 100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 6px),
+    0 calc(100% - 6px),
+    0 6px,
+    6px 6px);
+}
+.play-btn::before{
+  content:'';
+  position:absolute;
+  top:9px;
+  left:15px;
+  width:4px;
+  height:4px;
+  background:#fff;
+  box-shadow:
+    5px 0 0 #fff,
+    0 5px 0 #fff;
+  z-index:3;
+  pointer-events:none;
+}
+.play-btn:hover{
+  transform:translateY(3px);
+  filter:
+    drop-shadow(3px 4px 0 #0D0617)
+    drop-shadow(0 8px 12px rgba(0,0,0,.4));
+}
+.play-btn:active{
+  transform:translateY(8px);
+  filter:drop-shadow(0 0 0 #0D0617);
+}
+@keyframes btn-pulse{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-3px) scale(1.02)}
+}
+
+.cover-footer{
+  margin-top:28px;
+  font-family:'Press Start 2P',monospace;
+  font-size:8px;
+  color:#fff;
+  text-shadow:1px 1px 0 var(--pink-deep);
+  letter-spacing:2px;
+  opacity:.85;
+}
+
+/* ============ CELEBI STRIP ============ */
+.celebi-strip{
+  background:var(--dark);
+  padding:40px clamp(20px,5vw,60px);
+  text-align:center;
+  border-top:6px solid var(--hot);
+  border-bottom:6px solid var(--hot);
+  box-shadow:
+    inset 0 0 0 3px #3D1A5C,
+    inset 0 0 60px rgba(123,63,191,.2);
+  position:relative;
+}
+.strip-head{
+  font-family:'Press Start 2P',monospace;
+  font-size:12px;
+  color:var(--hot);
+  letter-spacing:4px;
+  margin-bottom:22px;
+  text-shadow:2px 2px 0 var(--purple-deep);
+}
+.strip-items{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:22px;
+  flex-wrap:wrap;
+}
+.cel-frame{
+  width:110px;
+  height:110px;
+  background:linear-gradient(135deg,#2A1A3A 0%,#160B22 100%);
+  padding:6px;
+  border:4px solid var(--hot);
+  box-shadow:
+    0 0 0 4px #3D1A5C,
+    0 8px 0 4px #4A1F42,
+    0 14px 24px rgba(255,138,216,.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .25s;
+}
+.cel-frame:hover{transform:translateY(-6px) rotate(-2deg)}
+.cel-frame img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  image-rendering:pixelated;
+}
+.strip-sub{
+  font-family:'VT323',monospace;
+  font-size:19px;
+  color:var(--muted);
+  margin-top:24px;
+  letter-spacing:1px;
+}
+
+/* ============ CATALOG ============ */
+.catalog{
+  background:var(--dark);
+  padding:40px clamp(20px,5vw,60px) 80px;
+  position:relative;
+  min-height:100vh;
+}
+
+.top-nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:14px 0;
+  border-bottom:1px solid var(--dark-border);
+  flex-wrap:wrap;
+  gap:16px;
+  font-family:'Press Start 2P',monospace;
+  font-size:10px;
+}
+.logo{color:var(--hot);letter-spacing:2px}
+.nav-links{display:flex;gap:26px}
+.nav-links a{color:var(--muted);text-decoration:none;transition:color .2s;letter-spacing:1px}
+.nav-links a:hover,.nav-links a.active{color:var(--hot)}
+.save-slot{color:var(--gold);letter-spacing:1px}
+
+.catalog-head{
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  margin:50px 0 30px;
+}
+.catalog-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(54px,10vw,120px);
+  line-height:.9;
+  color:var(--hot);
+  letter-spacing:-2px;
+  padding-bottom:14px;
+  text-shadow:
+    4px 4px 0 var(--purple),
+    8px 8px 0 rgba(123,63,191,.3);
+}
+.catalog-sub{
+  font-family:'VT323',monospace;
+  font-size:22px;
+  color:var(--muted);
+  max-width:520px;
+  line-height:1.3;
+}
+.catalog-sub b{color:var(--text);font-weight:normal;background:var(--dark-3);padding:0 6px}
+
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:30px 0 20px;
+  padding-bottom:20px;
+  border-bottom:1px dashed var(--dark-border);
+}
+.chip{
+  font-family:'Press Start 2P',monospace;
+  font-size:9px;
+  background:transparent;
+  color:var(--text);
+  border:2px solid var(--dark-border);
+  padding:10px 16px;
+  cursor:pointer;
+  transition:all .15s;
+  letter-spacing:1px;
+}
+.chip:hover{border-color:var(--hot);color:var(--hot)}
+.chip.active{background:var(--hot);color:var(--dark);border-color:var(--hot)}
+
+.search-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:14px;
+  margin-bottom:34px;
+}
+.search{
+  font-family:'VT323',monospace;
+  background:var(--dark-2);
+  border:2px solid var(--dark-border);
+  color:var(--text);
+  padding:10px 16px;
+  font-size:18px;
+  min-width:260px;
+  outline:none;
+  transition:border-color .2s;
+}
+.search:focus{border-color:var(--hot)}
+.search::placeholder{color:var(--muted)}
+.sort{
+  font-family:'Press Start 2P',monospace;
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+.sort b{color:var(--text);font-weight:normal}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:22px;
+}
+
+.card{
+  background:var(--dark-2);
+  border:2px solid var(--dark-border);
+  cursor:pointer;
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  display:flex;
+  flex-direction:column;
+}
+.card:hover{
+  transform:translateY(-6px);
+  border-color:var(--hot);
+  box-shadow:0 12px 0 -4px var(--purple),0 14px 30px rgba(255,138,216,.2);
+}
+
+.cover-art{
+  aspect-ratio:2/3;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#2A1A3A 0%,#160B22 100%);
+}
+.cover-art.a{background:linear-gradient(135deg,#3A1F4A 0%,#160B22 100%)}
+.cover-art.b{background:linear-gradient(135deg,#1F2A4A 0%,#160B22 100%)}
+.cover-art.c{background:linear-gradient(135deg,#4A1F3A 0%,#160B22 100%)}
+.cover-art.d{background:linear-gradient(135deg,#2A4A3F 0%,#160B22 100%)}
+.cover-art.e{background:linear-gradient(135deg,#4A3A1F 0%,#160B22 100%)}
+.cover-art::after{
+  content:'?';
+  font-family:'Press Start 2P',monospace;
+  font-size:48px;
+  color:rgba(255,138,216,.25);
+  text-shadow:0 0 20px rgba(255,138,216,.4);
+}
+.cover-art .badge{
+  position:absolute;top:10px;left:10px;
+  font-family:'Press Start 2P',monospace;
+  font-size:7px;
+  background:var(--hot);
+  color:var(--dark);
+  padding:4px 8px;
+  letter-spacing:1px;
+  z-index:2;
+}
+.cover-art .slot{
+  position:absolute;bottom:10px;right:10px;
+  font-family:'Press Start 2P',monospace;
+  font-size:7px;
+  color:var(--muted);
+  letter-spacing:1px;
+  z-index:2;
+}
+
+.card-info{padding:12px 14px 16px}
+.card-tag{
+  font-family:'Press Start 2P',monospace;
+  font-size:7px;
+  color:var(--hot);
+  letter-spacing:1px;
+  margin-bottom:6px;
+}
+.card-title{
+  font-family:'Pixelify Sans',monospace;
+  font-size:17px;
+  font-weight:600;
+  color:var(--text);
+  line-height:1.15;
+  margin-bottom:4px;
+}
+.card-meta{
+  font-family:'VT323',monospace;
+  font-size:15px;
+  color:var(--muted);
+}
+.card-meta .price{color:var(--gold)}
+
+.foot{
+  margin-top:60px;
+  padding-top:24px;
+  border-top:1px solid var(--dark-border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:18px;
+  font-family:'VT323',monospace;
+  font-size:17px;
+  color:var(--muted);
+}
+.foot b{color:var(--text);font-weight:normal}
+.count{font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:1px;color:var(--muted)}
+.count span{color:var(--hot)}
+
+
+.cover-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;display:block;transition:transform .3s}
+.cover-art:has(img)::after{display:none}
+.cover-art .badge{z-index:3}
+/* targeted zoom-ins to crop out logos/borders on specific covers */
+.cover-art img[src$="cyberpunk-2077.jpg"]{transform:scale(1.18)}
+.cover-art img[src$="elden-ring.jpg"]{transform:scale(1.35)}
+.cover-art img[src$="elden-ring-nightreign.jpg"]{transform:scale(1.3)}
+.cover-art img[src$="death-note.jpg"]{transform:scale(1.22)}
+@media (max-width:640px){
+  .catalog-head{grid-template-columns:1fr;gap:18px}
+  .hud{font-size:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- =============== COVER =============== -->
+<section class="cover">
+  <div class="city-bg"></div>
+  <div class="city-veil"></div>
+
+  <div class="loading-strip">
+    <span class="track">please wait, game is loading .. please wait, game is loading .. please wait, game is loading .. please wait, game is loading .. please wait, game is loading ..</span>
+  </div>
+
+  <div class="hud left">COINS<br><span class="val">× ∞</span></div>
+  <div class="hud right">LV 99<br><span class="val">LARISSA</span></div>
+
+  <div class="watermark" aria-hidden="true">LARISSA&nbsp;SANTI</div>
+
+  <div class="cover-inner">
+    <div class="small-top">FLINZPA'S</div>
+    <h1 class="big-title">
+      <span>A</span><span>R</span><span>C</span><span>A</span><span>D</span><span>E</span>
+    </h1>
+    <div class="players">
+      <div class="portrait-wrap p2">
+        <img src="capas/players/blackstarboy.jpg" alt="Blackstarboy" class="portrait">
+      </div>
+      <div class="portrait-wrap p1">
+        <img src="capas/players/elf.jpg" alt="Flinzpa" class="portrait">
+      </div>
+      <div class="portrait-wrap p3">
+        <img src="capas/players/gugu.jpg" alt="Gugu (Gengar Shiny)" class="portrait">
+      </div>
+    </div>
+
+    <a href="#catalog" class="play-btn"><span class="play-inner">PLAY</span></a>
+
+    <div class="cover-footer">INSERT COIN TO CONTINUE ·  ·  ·</div>
+  </div>
+</section>
+
+<!-- =============== CELEBI STRIP =============== -->
+<section class="celebi-strip">
+  <div class="strip-head">★ CELEBI SHINE · MY FAVORITE POKÉMON ★</div>
+  <div class="strip-items">
+    <div class="cel-frame"><img src="capas/celebi/waking.gif" alt="Celebi dancing"></div>
+    <div class="cel-frame"><img src="capas/celebi/working.gif" alt="Celebi on laptop"></div>
+    <div class="cel-frame"><img src="capas/celebi/making.gif" alt="Celebi holding orb"></div>
+    <div class="cel-frame"><img src="capas/celebi/milestone.gif" alt="Celebi with star"></div>
+  </div>
+  <div class="strip-sub">pixel sprites I made myself ✧</div>
+</section>
+
+<!-- =============== CATALOG =============== -->
+<section class="catalog" id="catalog">
+  <nav class="top-nav">
+    <div class="logo">✦ FLINZPA.VERSE</div>
+    <div class="nav-links">
+      <a href="#catalog" class="active">CATALOG</a>
+      <a href="#catalog">CREATORS</a>
+      <a href="#catalog">MEDIA</a>
+      <a href="#catalog">CONTACT</a>
+    </div>
+    <div class="save-slot">♥ SAVE · 01</div>
+  </nav>
+
+  <header class="catalog-head">
+    <h2 class="catalog-title">CATALOG</h2>
+    <p class="catalog-sub">Everything running on my <b>save slot</b>: anime, manga and games that steal my free time. Growing over time.</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="chip active" data-cat="all">ALL</button>
+    <button class="chip" data-cat="jogo">GAMES</button>
+    <button class="chip" data-cat="anime">ANIME</button>
+    <button class="chip" data-cat="manga">MANGA</button>
+  </div>
+
+  <div class="search-row">
+    <input class="search" placeholder="⌕ search the catalog...">
+    <div class="sort">SORT: <b>RECENT ▾</b></div>
+  </div>
+
+  <div class="grid" id="grid">
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/baldur-s-gate-3.jpg" alt="Baldur's Gate 3" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Baldur's Gate 3</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/puella-magi-madoka-magica.jpg" alt="Madoka Magica" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Madoka Magica</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/cyberpunk-2077.jpg" alt="Cyberpunk 2077" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Cyberpunk 2077</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/steins-gate.jpg" alt="Steins;Gate" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Steins;Gate</div></div></article>
+    <article class="card" data-cat="manga"><div class="cover-art d"><img src="capas/mangas/berserk.jpg" alt="Berserk" loading="lazy"><span class="badge">MANGA</span></div><div class="card-info"><div class="card-tag">MANGA</div><div class="card-title">Berserk</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/elden-ring.jpg" alt="Elden Ring" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Elden Ring</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/jojo-s-bizarre-adventure.jpg" alt="JoJo's Bizarre Adventure" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">JoJo's Bizarre Adventure</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/minecraft.jpg" alt="Minecraft" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Minecraft</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/death-note.jpg" alt="Death Note" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Death Note</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/fortnite.jpg" alt="Fortnite" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Fortnite</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/attack-on-titan.jpg" alt="Attack on Titan" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Attack on Titan</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/grand-theft-auto-v.jpg" alt="Grand Theft Auto V" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Grand Theft Auto V</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/valorant.jpg" alt="Valorant" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Valorant</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/jojo-s-bizarre-adventure-golden-wind.jpg" alt="JoJo's Bizarre Adventure: Golden Wind" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">JoJo's Bizarre Adventure: Golden Wind</div></div></article>
+    <article class="card" data-cat="manga"><div class="cover-art d"><img src="capas/mangas/blame.jpg" alt="BLAME!" loading="lazy"><span class="badge">MANGA</span></div><div class="card-info"><div class="card-tag">MANGA</div><div class="card-title">BLAME!</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/overwatch.jpg" alt="Overwatch" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Overwatch</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/hunter-x-hunter.jpg" alt="Hunter × Hunter" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Hunter × Hunter</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/palworld.jpg" alt="Palworld" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Palworld</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/chainsaw-man.jpg" alt="Chainsaw Man" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Chainsaw Man</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/marvel-rivals.jpg" alt="Marvel Rivals" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Marvel Rivals</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/dragon-ball-super.jpg" alt="Dragon Ball Super" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Dragon Ball Super</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/dead-by-daylight.jpg" alt="Dead by Daylight" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Dead by Daylight</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/code-geass.jpg" alt="Code Geass" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Code Geass</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/bleach.jpg" alt="Bleach" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Bleach</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/the-forest.jpg" alt="The Forest" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">The Forest</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/fullmetal-alchemist.jpg" alt="Fullmetal Alchemist" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Fullmetal Alchemist</div></div></article>
+    <article class="card" data-cat="manga"><div class="cover-art d"><img src="capas/mangas/franken-fran.jpg" alt="Franken Fran" loading="lazy"><span class="badge">MANGA</span></div><div class="card-info"><div class="card-tag">MANGA</div><div class="card-title">Franken Fran</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/elden-ring-nightreign.jpg" alt="Elden Ring: Nightreign" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Elden Ring: Nightreign</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/one-piece.jpg" alt="One Piece" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">One Piece</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/sons-of-the-forest.jpg" alt="Sons of the Forest" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Sons of the Forest</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/jujutsu-kaisen.jpg" alt="Jujutsu Kaisen" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Jujutsu Kaisen</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/apex-legends.jpg" alt="Apex Legends" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Apex Legends</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/hellsing-ultimate.jpg" alt="Hellsing Ultimate" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Hellsing Ultimate</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/dragon-ball-xenoverse-2.jpg" alt="Dragon Ball Xenoverse 2" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Dragon Ball Xenoverse 2</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/yu-gi-oh.jpg" alt="Yu-Gi-Oh!" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Yu-Gi-Oh!</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/dying-light.jpg" alt="Dying Light" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Dying Light</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/death-parade.jpg" alt="Death Parade" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Death Parade</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/the-outlast-trials.jpg" alt="The Outlast Trials" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">The Outlast Trials</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/one-punch-man.jpg" alt="One Punch Man" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">One Punch Man</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/battlefield-6.jpg" alt="Battlefield 6" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Battlefield 6</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/great-teacher-onizuka-gto.jpg" alt="Great Teacher Onizuka (GTO)" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Great Teacher Onizuka (GTO)</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/call-of-duty.jpg" alt="Call of Duty" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Call of Duty</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/black-lagoon.jpg" alt="Black Lagoon" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Black Lagoon</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/deep-rock-galactic.jpg" alt="Deep Rock Galactic" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Deep Rock Galactic</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/jormungand.jpg" alt="Jormungand" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Jormungand</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/warframe.jpg" alt="Warframe" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Warframe</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/mortal-kombat-x.jpg" alt="Mortal Kombat X" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Mortal Kombat X</div></div></article>
+    <article class="card" data-cat="anime"><div class="cover-art a"><img src="capas/animes/prison-school.jpg" alt="Prison School" loading="lazy"><span class="badge">ANIME</span></div><div class="card-info"><div class="card-tag">ANIME</div><div class="card-title">Prison School</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/r-e-p-o.jpg" alt="R.E.P.O." loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">R.E.P.O.</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/honkai.jpg" alt="Honkai" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Honkai</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/mage-arena.jpg" alt="Mage Arena" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Mage Arena</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/peak.jpg" alt="PEAK" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">PEAK</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/where-winds-meet.jpg" alt="Where Winds Meet" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Where Winds Meet</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/arc-raiders.jpg" alt="ARC Raiders" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">ARC Raiders</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/lethal-company.jpg" alt="Lethal Company" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Lethal Company</div></div></article>
+    <article class="card" data-cat="jogo"><div class="cover-art b"><img src="capas/jogos/pokemon.jpg" alt="Pokémon" loading="lazy"><span class="badge">GAME</span></div><div class="card-info"><div class="card-tag">GAME</div><div class="card-title">Pokémon</div></div></article>
+  </div>
+
+  <div class="foot">
+    <div><b>FLINZPA'S ARCADE</b> © 2026 — made with ♥ by Larissa Santi</div>
+    <div class="count"><span id="shown">56</span> / 56 TITLES</div>
+  </div>
+</section>
+
+<script>
+  const grid = document.getElementById('grid');
+  const shown = document.getElementById('shown');
+  const search = document.querySelector('.search');
+
+  function apply(){
+    const cat = document.querySelector('.chip.active').dataset.cat;
+    const q = (search.value || '').trim().toLowerCase();
+    let n = 0;
+    grid.querySelectorAll('.card').forEach(card=>{
+      const okCat = cat === 'all' || card.dataset.cat === cat;
+      const okQ   = !q || card.querySelector('.card-title').textContent.toLowerCase().includes(q);
+      const show  = okCat && okQ;
+      card.style.display = show ? '' : 'none';
+      if(show) n++;
+    });
+    shown.textContent = n;
+  }
+
+  document.querySelectorAll('.chip').forEach(c=>{
+    c.addEventListener('click',()=>{
+      document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      apply();
+    });
+  });
+  search.addEventListener('input', apply);
+</script>
+</body>
+</html>
